@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<title>Deutsch Quiz</title>
+<style>
+    body {
+        margin: 0;
+        padding: 0;
+        font-family: Arial, sans-serif;
+        background-color: black;
+        color: red;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 100vh;
+        overflow: hidden;
+        text-align: center;
+    }
+
+    #quiz-container {
+        z-index: 1;
+    }
+
+    input {
+        font-size: 16px;
+        padding: 5px;
+        margin-bottom: 10px;
+    }
+
+    button {
+        font-size: 16px;
+        padding: 10px 20px;
+        margin: 5px;
+        cursor: pointer;
+    }
+
+    /* الظرف */
+    #envelope {
+        display: none;
+        width: 300px;
+        height: 180px;
+        margin: 20px auto;
+        background: #222;
+        border: 2px solid red;
+        border-radius: 10px;
+        position: relative;
+        cursor: pointer;
+        transform-style: preserve-3d;
+        perspective: 800px;
+    }
+
+    #envelope .flap {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 0;
+        height: 0;
+        border-left: 150px solid transparent;
+        border-right: 150px solid transparent;
+        border-bottom: 90px solid red;
+        transform-origin: top center;
+        transition: transform 1s;
+    }
+
+    #envelope.open .flap {
+        transform: rotateX(180deg);
+    }
+
+    #envelope .front-text {
+        position: absolute;
+        top: 100px;
+        width: 100%;
+        color: red;
+        font-weight: bold;
+        font-size: 16px;
+    }
+
+    /* رسالة الشكر */
+    #danke {
+        display: none;
+        font-size: 18px;
+        font-weight: bold;
+        color: green;
+        z-index: 2;
+        position: relative;
+    }
+
+    /* القلوب والورود */
+    .herz, .rose {
+        position: absolute;
+        font-size: 20px;
+        animation: float 5s linear infinite;
+        user-select: none;
+    }
+
+    @keyframes float {
+        0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+        100% { transform: translateY(-600px) rotate(360deg); opacity: 0; }
+    }
+</style>
+</head>
+<body>
+
+<div id="quiz-container">
+    <div id="frage-text"></div>
+    <div id="antworten"></div>
+</div>
+
+<div id="envelope">
+    <div class="flap"></div>
+    <div class="front-text">Klicke hier!</div>
+</div>
+
+<div id="danke"></div>
+
+<script>
+const allgemeineFragen = [
+    { frage: "Was ist die Hauptstadt von Deutschland?", antwort: "Berlin" },
+    { frage: "Was ist die Hauptstadt von Syrien?", antwort: "Damaskus" }
+];
+
+const persoenlicheFrage = {
+    frage: "Wer ist das schönste Mädchen der Welt?",
+    optionen: ["Alina", "Alina"],
+    dankeNachricht: "Danke Alina dass du mir gestern Zugerört und mich so viele Dinge erzählen laßen die ich vorher noch nie mit jemanden geteilt habe Dankeschönnnn , Alina du bist en toller mesnch!"
+};
+
+let aktuelleFrage = 0;
+
+function zeigeFrage() {
+    const frageText = document.getElementById("frage-text");
+    const antworten = document.getElementById("antworten");
+    antworten.innerHTML = "";
+
+    if (aktuelleFrage < allgemeineFragen.length) {
+        const frage = allgemeineFragen[aktuelleFrage];
+        frageText.textContent = frage.frage;
+
+        const input = document.createElement("input");
+        input.type = "text";
+        input.id = "benutzerAntwort";
+        antworten.appendChild(input);
+
+        const button = document.createElement("button");
+        button.textContent = "Antwort prüfen";
+        button.onclick = () => {
+            const userAntwort = input.value.trim();
+            if (userAntwort.toLowerCase() === frage.antwort.toLowerCase()) {
+                alert("Richtig!");
+            } else {
+                alert(`Falsch! Die richtige Antwort ist: ${frage.antwort}`);
+            }
+            aktuelleFrage++;
+            zeigeFrage();
+        };
+        antworten.appendChild(button);
+
+    } else {
+        const frageText = document.getElementById("frage-text");
+        frageText.textContent = persoenlicheFrage.frage;
+        persoenlicheFrage.optionen.forEach(option => {
+            const button = document.createElement("button");
+            button.textContent = option;
+            button.onclick = () => {
+                document.getElementById("quiz-container").style.display = "none";
+                const envelope = document.getElementById("envelope");
+                envelope.style.display = "block";
+
+                envelope.onclick = () => {
+                    envelope.classList.add("open");
+                    setTimeout(() => {
+                        envelope.style.display = "none";
+                        const danke = document.getElementById("danke");
+                        danke.style.display = "block";
+                        danke.textContent = persoenlicheFrage.dankeNachricht;
+                        startHeartsRoses();
+                    }, 1000);
+                };
+            };
+            antworten.appendChild(button);
+        });
+    }
+}
+
+// توليد قلوب وورود متحركة
+function startHeartsRoses() {
+    const body = document.body;
+    for(let i=0; i<20; i++) {
+        const herz = document.createElement("div");
+        herz.classList.add("herz");
+        herz.textContent = "❤️";
+        herz.style.left = Math.random() * window.innerWidth + "px";
+        herz.style.bottom = "-50px";
+        herz.style.animationDuration = 3 + Math.random() * 3 + "s";
+        body.appendChild(herz);
+    }
+
+    for(let i=0; i<10; i++) {
+        const rose = document.createElement("div");
+        rose.classList.add("rose");
+        rose.textContent = "🌹";
+        rose.style.left = Math.random() * window.innerWidth + "px";
+        rose.style.bottom = "-50px";
+        rose.style.animationDuration = 4 + Math.random() * 3 + "s";
+        body.appendChild(rose);
+    }
+}
+
+zeigeFrage();
+</script>
+
+</body>
+</html>
